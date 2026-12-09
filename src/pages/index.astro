@@ -1,0 +1,651 @@
+---
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/source-serif-4/400.css';
+import '@fontsource/source-serif-4/500.css';
+import '@fontsource/source-serif-4/600.css';
+import '@fontsource/source-serif-4/400-italic.css';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/500.css';
+
+import '../styles/global.css';
+
+import ThemeToggle from '../components/ThemeToggle.astro';
+import PublicationCard from '../components/PublicationCard.astro';
+import CornerCompanion from '../components/CornerCompanion.astro';
+import {
+  siteMeta,
+  currentCallout,
+  profile,
+  about,
+  publications,
+  gallery,
+} from '../data/site';
+
+/**
+ * Tiny inline Markdown renderer for links [label](url), **bold**, and *italic*.
+ * Keeps src/data/site.ts clean and human-editable without extra dependencies.
+ */
+function renderInline(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(
+      /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
+      '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>'
+    )
+    .replace(
+      /\{\{([^}]+)\}\}/g,
+      '<button type="button" class="detail-trigger js-detail-trigger" data-detail="$1" aria-expanded="false">$1<span class="detail-trigger__caret" aria-hidden="true">▾</span></button>'
+    )
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*([^*]+)\*/g, '<em>$1</em>');
+}
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{siteMeta.title}</title>
+    <meta name="description" content={siteMeta.description} />
+    <link rel="canonical" href={siteMeta.url} />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <!-- Open Graph / Social Share Preview (X, LinkedIn, WeChat, Rednote) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={profile.name} />
+    <meta property="og:title" content={siteMeta.title} />
+    <meta property="og:description" content={siteMeta.description} />
+    <meta property="og:url" content={siteMeta.url} />
+    <meta property="og:image" content={siteMeta.ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content={siteMeta.twitterHandle} />
+    <meta name="twitter:creator" content={siteMeta.twitterHandle} />
+    <meta name="twitter:title" content={siteMeta.title} />
+    <meta name="twitter:description" content={siteMeta.description} />
+    <meta name="twitter:image" content={siteMeta.ogImage} />
+
+    <!-- Apply saved/system theme before first paint (zero flash) -->
+    <script is:inline>
+      (function () {
+        const stored = localStorage.getItem('theme');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const theme = stored || (prefersDark ? 'dark' : 'light');
+        if (theme === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      })();
+    </script>
+  </head>
+
+  <body>
+    <div class="ambient-bg" aria-hidden="true">
+      <div class="ambient-orb ambient-orb--1"></div>
+      <div class="ambient-orb ambient-orb--2"></div>
+      <div class="ambient-orb ambient-orb--3"></div>
+    </div>
+
+    <header class="top-nav" id="top-nav">
+      <div class="top-nav__inner">
+        <nav class="top-nav__links" aria-label="Section navigation">
+          <a href="#about">About</a>
+          <a href="#publications">Publications</a>
+          <a href="#gallery">Purrari &amp; Purvette</a>
+        </nav>
+        <ThemeToggle />
+      </div>
+    </header>
+
+    <main class="page-shell">
+      <!-- ================================================================
+           SECTION 1: ABOUT (Centered first-screen centerpiece)
+           ================================================================ -->
+      <section class="hero" id="about">
+        <div class="profile-header">
+          <img
+            class="profile-avatar"
+            src={profile.avatar}
+            alt={profile.avatarAlt}
+            width="96"
+            height="96"
+          />
+
+          <div class="profile-identity">
+            <div class="profile-name-row">
+              <h1 class="profile-name">{profile.name}</h1>
+              <span class="profile-native">{profile.nativeName}</span>
+            </div>
+            <p class="profile-role">{profile.role}</p>
+
+            <div class="social-links">
+              {
+                profile.links.map((item) =>
+                  item.copyValue ? (
+                    <button
+                      type="button"
+                      class="social-link js-copy-text"
+                      data-copy={item.copyValue}
+                      title={`Copy ${item.copyValue}`}
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="5" width="18" height="14" rx="2" />
+                        <path d="m3 7 9 6 9-6" />
+                      </svg>
+                      <span>{item.label}</span>
+                    </button>
+                  ) : (
+                    <a
+                      class="social-link"
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {item.icon === 'scholar' && (
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M22 10 12 5 2 10l10 5 10-5z" />
+                          <path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5" />
+                        </svg>
+                      )}
+                      {item.icon === 'github' && (
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
+                          <path d="M9 18c-4.51 2-5-2-7-2" />
+                        </svg>
+                      )}
+                      {item.icon === 'x' && (
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M4 4l16 16M20 4 4 20" />
+                        </svg>
+                      )}
+                      {item.icon === 'linkedin' && (
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <rect x="3" y="3" width="18" height="18" rx="3" />
+                          <path d="M8 11v5M8 8v.01M12 16v-5M12 13a2.5 2.5 0 0 1 5 0v3" />
+                        </svg>
+                      )}
+                      {item.icon === 'resume' && (
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                          <path d="M14 2v6h6M9 13h6M9 17h4" />
+                        </svg>
+                      )}
+                      <span>{item.label}</span>
+                    </a>
+                  )
+                )
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="about-story">
+          <p class="about-kicker">{about.greeting}</p>
+          {
+            about.researchParagraphs.map((para) => (
+              <p set:html={renderInline(para)} />
+            ))
+          }
+        </div>
+
+        <div class="outside-research">
+          <p class="outside-research__label">{about.outsideResearchTitle}</p>
+          {
+            about.outsideResearchParagraphs.map((para) => (
+              <p set:html={renderInline(para)} />
+            ))
+          }
+          <div class="detail-drawer" id="outside-detail-drawer" hidden>
+            <div class="detail-drawer__header">
+              <span class="detail-drawer__title" id="outside-detail-title"></span>
+              <button
+                type="button"
+                class="detail-drawer__close"
+                id="outside-detail-close"
+                aria-label="Close detail"
+              >
+                ×
+              </button>
+            </div>
+            <p class="detail-drawer__text" id="outside-detail-text"></p>
+          </div>
+        </div>
+      </section>
+
+      {
+        currentCallout.enabled && (
+          <div class="callout-band">
+            <div class="callout">
+              <span class="callout__dot" aria-hidden="true" />
+              <span class="callout__badge">{currentCallout.badge}</span>
+              <span class="callout__text">{currentCallout.text}</span>
+              <a class="callout__cta" href={currentCallout.ctaHref}>
+                {currentCallout.ctaLabel} →
+              </a>
+            </div>
+          </div>
+        )
+      }
+
+      <!-- ================================================================
+           SECTION 2: PUBLICATIONS
+           ================================================================ -->
+      <section class="section" id="publications">
+        <div class="section-header">
+          <h2 class="section-title">Publications</h2>
+          <a
+            class="section-sub"
+            href="https://scholar.google.com/citations?user=X4rEjA4AAAAJ&hl=en"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Google Scholar ↗
+          </a>
+        </div>
+
+        <div class="pub-list">
+          {publications.map((pub) => <PublicationCard pub={pub} />)}
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SECTION 3: PURRARI & PURVETTE PHOTO GALLERY
+           ================================================================ -->
+      <section class="section" id="gallery">
+        <div class="section-header gallery-header">
+          <div>
+            <h2 class="section-title">{gallery.title}</h2>
+            <p class="section-sub gallery-sub">{gallery.subtitle}</p>
+          </div>
+          <div class="gallery-filters" role="group" aria-label="Filter gallery by subject">
+            <button type="button" class="gallery-filter is-active" data-filter="All">All</button>
+            <button type="button" class="gallery-filter" data-filter="Purrari">Purrari</button>
+            <button type="button" class="gallery-filter" data-filter="Purvette">Purvette</button>
+          </div>
+        </div>
+
+        <div class="gallery-grid gallery-grid--3col" id="gallery-grid" data-initial={gallery.initialVisible}>
+          {
+            gallery.photos.map((photo, idx) => (
+              <figure
+                class="gallery-card gallery-card--photo js-lightbox-trigger"
+                data-index={idx}
+                data-subject={photo.subject}
+                data-src={photo.src}
+                data-video={photo.video || ''}
+                data-caption={photo.caption}
+                hidden={idx >= gallery.initialVisible}
+              >
+                <div class="gallery-card__frame">
+                  <img src={photo.src} alt={photo.alt} loading="lazy" />
+                  {photo.video && (
+                    <span class="gallery-card__video-badge" aria-label="Video clip">
+                      ▶ Video
+                    </span>
+                  )}
+                </div>
+                <figcaption class="gallery-card__caption">
+                  <span>{photo.caption}</span>
+                  <span class="gallery-card__subject">{photo.subject}</span>
+                </figcaption>
+              </figure>
+            ))
+          }
+        </div>
+
+        {
+          gallery.photos.length > gallery.initialVisible && (
+            <div class="gallery-more-wrap">
+              <button type="button" class="gallery-more-btn" id="gallery-more-btn">
+                Show all ({gallery.photos.length})
+              </button>
+            </div>
+          )
+        }
+      </section>
+
+      <footer class="site-footer">
+        <span>© {new Date().getFullYear()} {profile.name} · {profile.location}</span>
+        <span>Last updated Dec 2026</span>
+      </footer>
+    </main>
+
+    <!-- Interactive pixel Purrari & Purvette corner companion -->
+    <CornerCompanion />
+
+    <!-- Lightbox for gallery photos & videos (supports prev/next & keyboard arrows) -->
+    <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Media preview">
+      <button type="button" class="lightbox__nav lightbox__nav--prev" id="lightbox-prev" aria-label="Previous photo">
+        ‹
+      </button>
+      <div class="lightbox__stage" id="lightbox-stage">
+        <img id="lightbox-img" src="" alt="" hidden />
+        <video id="lightbox-video" controls playsinline hidden></video>
+        <p class="lightbox__caption" id="lightbox-caption"></p>
+      </div>
+      <button type="button" class="lightbox__nav lightbox__nav--next" id="lightbox-next" aria-label="Next photo">
+        ›
+      </button>
+    </div>
+
+    <!-- Subtle copy toast -->
+    <div class="copy-toast" id="copy-toast" role="status" aria-live="polite"></div>
+
+    <script>
+      // 1. Theme toggle
+      const toggleBtn = document.getElementById('theme-toggle');
+      toggleBtn?.addEventListener('click', () => {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        if (isDark) {
+          document.documentElement.removeAttribute('data-theme');
+          localStorage.setItem('theme', 'light');
+        } else {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          localStorage.setItem('theme', 'dark');
+        }
+      });
+
+      // 2. Sticky nav border on scroll
+      const topNav = document.getElementById('top-nav');
+      const onScroll = () => {
+        topNav?.classList.toggle('is-scrolled', window.scrollY > 12);
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+
+      // 3. Lazy-load and viewport-play publication videos
+      const videos = document.querySelectorAll<HTMLVideoElement>('.js-lazy-video');
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              const video = entry.target as HTMLVideoElement;
+              if (entry.isIntersecting) {
+                if (!video.src && video.dataset.src) {
+                  video.src = video.dataset.src;
+                  video.load();
+                }
+                video.play().catch(() => {});
+              } else if (!video.paused) {
+                video.pause();
+              }
+            });
+          },
+          { rootMargin: '140px 0px', threshold: 0.1 }
+        );
+        videos.forEach((v) => observer.observe(v));
+      } else {
+        videos.forEach((v) => {
+          if (v.dataset.src) v.src = v.dataset.src;
+          v.play().catch(() => {});
+        });
+      }
+
+      // 4. BibTeX toggle
+      document.querySelectorAll<HTMLButtonElement>('.js-bibtex-toggle').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.dataset.target;
+          const panel = targetId ? document.getElementById(targetId) : null;
+          if (!panel) return;
+          const willOpen = panel.hidden;
+          panel.hidden = !willOpen;
+          btn.setAttribute('aria-expanded', String(willOpen));
+        });
+      });
+
+      // 5. One-click copy (Email & BibTeX)
+      const toast = document.getElementById('copy-toast');
+      let toastTimer: number | undefined;
+      function showToast(msg: string) {
+        if (!toast) return;
+        toast.textContent = msg;
+        toast.classList.add('is-visible');
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => toast.classList.remove('is-visible'), 1800);
+      }
+
+      document.querySelectorAll<HTMLElement>('.js-copy-text').forEach((el) => {
+        el.addEventListener('click', async () => {
+          const val = el.dataset.copy;
+          if (!val) return;
+          try {
+            await navigator.clipboard.writeText(val);
+            showToast(val.includes('@') && !val.startsWith('@') ? `Copied ${val}` : 'BibTeX copied');
+          } catch {
+            showToast('Copy failed — please select manually');
+          }
+        });
+      });
+
+      // 6. Gallery filter, expand, and Lightbox (photos + videos + prev/next)
+      const galleryGrid = document.getElementById('gallery-grid');
+      const galleryCards = Array.from(document.querySelectorAll<HTMLElement>('.js-lightbox-trigger'));
+      const filterBtns = document.querySelectorAll<HTMLButtonElement>('.gallery-filter');
+      const moreBtn = document.getElementById('gallery-more-btn');
+      const initialLimit = Number(galleryGrid?.dataset.initial || '9');
+      let currentFilter = 'All';
+      let isExpanded = false;
+
+      function applyGalleryVisibility() {
+        const matching = galleryCards.filter((card) => {
+          const subj = card.dataset.subject || '';
+          if (currentFilter === 'All') return true;
+          return subj === currentFilter || subj === 'Both';
+        });
+        const limit = isExpanded ? matching.length : initialLimit;
+        galleryCards.forEach((card) => {
+          const pos = matching.indexOf(card);
+          card.hidden = pos === -1 || pos >= limit;
+        });
+        if (moreBtn) {
+          if (matching.length <= initialLimit) {
+            moreBtn.hidden = true;
+          } else {
+            moreBtn.hidden = false;
+            moreBtn.textContent = isExpanded ? 'Show fewer' : `Show all (${matching.length})`;
+          }
+        }
+      }
+
+      filterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentFilter = btn.dataset.filter || 'All';
+          isExpanded = false;
+          filterBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+          applyGalleryVisibility();
+        });
+      });
+
+      moreBtn?.addEventListener('click', () => {
+        isExpanded = !isExpanded;
+        applyGalleryVisibility();
+      });
+
+      const lightbox = document.getElementById('lightbox');
+      const lightboxImg = document.getElementById('lightbox-img') as HTMLImageElement | null;
+      const lightboxVideo = document.getElementById('lightbox-video') as HTMLVideoElement | null;
+      const lightboxCaption = document.getElementById('lightbox-caption');
+      const lightboxPrev = document.getElementById('lightbox-prev');
+      const lightboxNext = document.getElementById('lightbox-next');
+      let visibleCards: HTMLElement[] = [];
+      let currentLbIdx = 0;
+
+      function getActiveList() {
+        return galleryCards.filter((card) => {
+          const subj = card.dataset.subject || '';
+          if (currentFilter === 'All') return true;
+          return subj === currentFilter || subj === 'Both';
+        });
+      }
+
+      function renderLightbox(idx: number) {
+        if (!lightbox || !lightboxImg || !lightboxVideo || !lightboxCaption) return;
+        visibleCards = getActiveList();
+        if (!visibleCards.length) return;
+        currentLbIdx = (idx + visibleCards.length) % visibleCards.length;
+        const card = visibleCards[currentLbIdx];
+        const vidSrc = card.dataset.video || '';
+        const imgSrc = card.dataset.src || '';
+        const caption = card.dataset.caption || '';
+
+        lightboxVideo.pause();
+        if (vidSrc) {
+          lightboxImg.hidden = true;
+          lightboxVideo.hidden = false;
+          lightboxVideo.poster = imgSrc;
+          lightboxVideo.src = vidSrc;
+          lightboxVideo.play().catch(() => {});
+        } else {
+          lightboxVideo.hidden = true;
+          lightboxVideo.removeAttribute('src');
+          lightboxImg.hidden = false;
+          lightboxImg.src = imgSrc;
+          lightboxImg.alt = caption;
+        }
+        lightboxCaption.textContent = `${caption}  (${currentLbIdx + 1} / ${visibleCards.length})`;
+        lightbox.hidden = false;
+      }
+
+      function closeLightbox() {
+        if (!lightbox || !lightboxVideo) return;
+        lightboxVideo.pause();
+        lightbox.hidden = true;
+      }
+
+      galleryCards.forEach((card) => {
+        card.addEventListener('click', () => {
+          const list = getActiveList();
+          const idx = list.indexOf(card);
+          renderLightbox(idx >= 0 ? idx : 0);
+        });
+      });
+
+      lightboxPrev?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        renderLightbox(currentLbIdx - 1);
+      });
+      lightboxNext?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        renderLightbox(currentLbIdx + 1);
+      });
+      document.getElementById('lightbox-stage')?.addEventListener('click', (e) => {
+        if ((e.target as HTMLElement).tagName === 'VIDEO') e.stopPropagation();
+      });
+      lightbox?.addEventListener('click', closeLightbox);
+      document.addEventListener('keydown', (e) => {
+        if (!lightbox || lightbox.hidden) return;
+        if (e.key === 'Escape') closeLightbox();
+        if (e.key === 'ArrowLeft') renderLightbox(currentLbIdx - 1);
+        if (e.key === 'ArrowRight') renderLightbox(currentLbIdx + 1);
+      });
+
+      // 7. Interactive Pixel Purrari & Purvette corner companion
+      const companion = document.getElementById('pixel-companion');
+      const bubble = document.getElementById('pixel-bubble');
+      const btnPurrari = document.getElementById('btn-purrari');
+      const btnPurvette = document.getElementById('btn-purvette');
+      const btnClose = document.getElementById('pixel-close');
+
+      const purrariLines: string[] = JSON.parse(companion?.dataset.purrari || '[]');
+      const purvetteLines: string[] = JSON.parse(companion?.dataset.purvette || '[]');
+      let purrariIdx = 0;
+      let purvetteIdx = 0;
+      let bubbleTimer: number | undefined;
+
+      function say(text: string) {
+        if (!bubble || !text) return;
+        bubble.textContent = text;
+        bubble.classList.add('is-open');
+        window.clearTimeout(bubbleTimer);
+        bubbleTimer = window.setTimeout(() => bubble.classList.remove('is-open'), 3200);
+      }
+
+      btnPurrari?.addEventListener('click', () => {
+        btnPurrari.classList.remove('is-hopping');
+        void btnPurrari.offsetWidth;
+        btnPurrari.classList.add('is-hopping');
+        say(purrariLines[purrariIdx % purrariLines.length]);
+        purrariIdx += 1;
+      });
+
+      btnPurvette?.addEventListener('click', () => {
+        btnPurvette.classList.remove('is-revving');
+        void btnPurvette.offsetWidth;
+        btnPurvette.classList.add('is-revving');
+        say(purvetteLines[purvetteIdx % purvetteLines.length]);
+        purvetteIdx += 1;
+      });
+
+      btnClose?.addEventListener('click', () => {
+        companion?.classList.add('is-hidden');
+      });
+      // 8. Click-to-see details for Purvette & Dota 2
+      const outsideDetails = JSON.parse(
+        document.getElementById('outside-details-json')?.textContent || '{}'
+      );
+      const detailDrawer = document.getElementById('outside-detail-drawer');
+      const detailTitle = document.getElementById('outside-detail-title');
+      const detailText = document.getElementById('outside-detail-text');
+      const detailClose = document.getElementById('outside-detail-close');
+      const detailTriggers = document.querySelectorAll<HTMLButtonElement>('.js-detail-trigger');
+      let activeDetailKey: string | null = null;
+
+      function closeDetail() {
+        activeDetailKey = null;
+        if (detailDrawer) detailDrawer.hidden = true;
+        detailTriggers.forEach((btn) => {
+          btn.classList.remove('is-open');
+          btn.setAttribute('aria-expanded', 'false');
+        });
+      }
+
+      detailTriggers.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.detail || '';
+          if (!key || !outsideDetails[key]) return;
+          if (activeDetailKey === key) {
+            closeDetail();
+            return;
+          }
+          activeDetailKey = key;
+          if (detailTitle) detailTitle.textContent = outsideDetails[key].title;
+          if (detailText) {
+            const safe = String(outsideDetails[key].text)
+              .replace(/&/g, '&amp;')
+              .replace(/</g, '&lt;')
+              .replace(/>/g, '&gt;')
+              .replace(
+                /:immortal:/g,
+                '<img class="inline-rank-badge" src="/images/dota2-immortal.png" alt="Dota 2 Immortal medal" title="Dota 2 Immortal Rank" />'
+              );
+            detailText.innerHTML = safe;
+          }
+          if (detailDrawer) detailDrawer.hidden = false;
+          detailTriggers.forEach((b) => {
+            const match = b.dataset.detail === key;
+            b.classList.toggle('is-open', match);
+            b.setAttribute('aria-expanded', String(match));
+          });
+        });
+      });
+
+      detailClose?.addEventListener('click', closeDetail);
+    </script>
+    <script
+      type="application/json"
+      id="outside-details-json"
+      set:html={JSON.stringify(about.outsideDetails)}
+    />
+  </body>
+</html>

@@ -1,0 +1,101 @@
+---
+import type { Publication } from '../data/site';
+
+interface Props {
+  pub: Publication;
+}
+
+const { pub } = Astro.props;
+const primaryHref = pub.links.project ?? pub.links.paper ?? '#';
+---
+
+<article class="pub-card" id={`pub-${pub.id}`}>
+  <a
+    href={primaryHref}
+    target="_blank"
+    rel="noopener noreferrer"
+    class="pub-media"
+    aria-label={`View ${pub.title}`}
+  >
+    {
+      pub.video ? (
+        <video
+          class="js-lazy-video"
+          data-src={pub.video}
+          poster={pub.image}
+          muted
+          loop
+          playsinline
+          preload="none"
+        />
+      ) : (
+        <img src={pub.image} alt={`${pub.title} preview`} loading="lazy" />
+      )
+    }
+    <span class="pub-media__badge">Project ↗</span>
+  </a>
+
+  <div class="pub-body">
+    <span class="pub-venue">{pub.venue}</span>
+    <h3 class="pub-title">
+      <a href={primaryHref} target="_blank" rel="noopener noreferrer">{pub.title}</a>
+    </h3>
+
+    <p class="pub-authors">
+      {
+        pub.authors.map((author, idx) => (
+          <>
+            {author === 'Desai Xie' ? <span class="is-me">{author}</span> : author}
+            {idx < pub.authors.length - 1 ? ', ' : ''}
+          </>
+        ))
+      }
+    </p>
+
+    <p class="pub-tldr">{pub.tldr}</p>
+
+    <div class="pub-links">
+      {
+        pub.links.project && (
+          <a class="pub-link" href={pub.links.project} target="_blank" rel="noopener noreferrer">
+            Project
+          </a>
+        )
+      }
+      {
+        pub.links.paper && (
+          <a class="pub-link" href={pub.links.paper} target="_blank" rel="noopener noreferrer">
+            Paper
+          </a>
+        )
+      }
+      {
+        pub.links.code && (
+          <a class="pub-link" href={pub.links.code} target="_blank" rel="noopener noreferrer">
+            Code
+          </a>
+        )
+      }
+      <button
+        type="button"
+        class="pub-link js-bibtex-toggle"
+        data-target={`bib-${pub.id}`}
+        aria-expanded="false"
+      >
+        BibTeX
+      </button>
+    </div>
+
+    <div class="pub-bibtex" id={`bib-${pub.id}`} hidden>
+      <button
+        type="button"
+        class="pub-bibtex__copy js-copy-text"
+        data-copy={pub.bibtex}
+        aria-label="Copy BibTeX"
+      >
+        Copy
+      </button>
+      <pre><code>{pub.bibtex}</code></pre>
+    </div>
+  </div>
+</article>

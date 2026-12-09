@@ -1,5 +1,6 @@
-_site/
-*.DS_Store*
-Gemfile.lock
-.idea
-
+node_modules/
+dist/
+.astro/
+_media_originals/
+.DS_Store
+*.log

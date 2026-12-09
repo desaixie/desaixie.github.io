@@ -1,0 +1,127 @@
+---
+import { cornerCompanion } from '../data/site';
+---
+
+<aside
+  class="pixel-companion"
+  id="pixel-companion"
+  aria-label="Interactive pixel Purrari and Purvette"
+  data-purrari={JSON.stringify(cornerCompanion.purrariLines)}
+  data-purvette={JSON.stringify(cornerCompanion.purvetteLines)}
+>
+  <div class="pixel-bubble" id="pixel-bubble" role="status" aria-live="polite"></div>
+
+  <div class="pixel-stage">
+    <button
+      type="button"
+      class="pixel-close"
+      id="pixel-close"
+      aria-label="Hide Purrari and Purvette"
+      title="Hide"
+    >
+      ×
+    </button>
+
+    <!-- Pixelated Purrari (lynx-point Siamese: cream coat + silver-taupe points & ringed tail) -->
+    <button
+      type="button"
+      class="pixel-sprite-btn"
+      id="btn-purrari"
+      title="Click Purrari!"
+      aria-label="Click Purrari the cat"
+    >
+      <svg
+        width="34"
+        height="30"
+        viewBox="0 0 17 15"
+        shape-rendering="crispEdges"
+        aria-hidden="true"
+      >
+        <!-- Striped tail (animated gentle wag) -->
+        <g class="purrari-tail">
+          <rect x="13" y="9" width="1" height="2" fill="#9c9388" />
+          <rect x="14" y="7" width="1" height="3" fill="#cfc7ba" />
+          <rect x="15" y="6" width="1" height="2" fill="#7c7369" />
+          <rect x="15" y="5" width="1" height="1" fill="#5e574f" />
+        </g>
+
+        <!-- Ears (taupe lynx-point tips + pink inner) -->
+        <rect x="3" y="1" width="2" height="2" fill="#8b8277" />
+        <rect x="4" y="2" width="1" height="1" fill="#d9a5a0" />
+        <rect x="8" y="1" width="2" height="2" fill="#8b8277" />
+        <rect x="8" y="2" width="1" height="1" fill="#d9a5a0" />
+
+        <!-- Head -->
+        <rect x="3" y="3" width="7" height="4" fill="#ebe4d5" />
+        <rect x="5" y="3" width="3" height="1" fill="#a89f93" />
+        <rect x="2" y="4" width="1" height="2" fill="#dfd6c5" />
+        <rect x="10" y="4" width="1" height="2" fill="#dfd6c5" />
+
+        <!-- Eyes (blue Siamese eyes!) & pink nose -->
+        <rect x="4" y="4" width="1" height="1" fill="#4f88b8" />
+        <rect x="8" y="4" width="1" height="1" fill="#4f88b8" />
+        <rect x="6" y="5" width="1" height="1" fill="#d48c8a" />
+
+        <!-- Body -->
+        <rect x="4" y="7" width="8" height="5" fill="#f1eadc" />
+        <rect x="10" y="7" width="3" height="4" fill="#e5dccb" />
+        <!-- Subtle lynx tabby stripes on back -->
+        <rect x="9" y="8" width="2" height="1" fill="#b4aba0" />
+        <rect x="10" y="10" width="2" height="1" fill="#b4aba0" />
+
+        <!-- Paws (slightly darker lynx points) -->
+        <rect x="4" y="12" width="2" height="2" fill="#9c9388" />
+        <rect x="7" y="12" width="2" height="2" fill="#9c9388" />
+        <rect x="10" y="12" width="2" height="2" fill="#8b8277" />
+      </svg>
+    </button>
+
+    <!-- Pixelated Purvette (C6 Grand Sport Corvette — sleek low profile, wide rear fender, side gills) -->
+    <button
+      type="button"
+      class="pixel-sprite-btn"
+      id="btn-purvette"
+      title="Click Purvette (C6 Grand Sport)!"
+      aria-label="Click Purvette the C6 Grand Sport Corvette"
+    >
+      <svg
+        width="56"
+        height="26"
+        viewBox="0 0 28 13"
+        shape-rendering="crispEdges"
+        aria-hidden="true"
+      >
+        <!-- Ground shadow -->
+        <rect x="2" y="12" width="24" height="1" fill="rgba(0,0,0,0.2)" />
+
+        <!-- Low fastback canopy & windshield -->
+        <rect x="11" y="3" width="8" height="1" fill="#8fa7bd" />
+        <rect x="10" y="4" width="10" height="2" fill="#445464" />
+        <rect x="12" y="4" width="5" height="2" fill="#738da3" />
+        <rect x="19" y="4" width="2" height="2" fill="#35424f" />
+
+        <!-- Sleek C6 body in Carlisle Blue (metallic sky blue, limited C6 color) -->
+        <rect x="3" y="6" width="22" height="3" fill="#6ea6d4" />
+        <rect x="2" y="7" width="24" height="2" fill="#5991c0" />
+        <rect x="1" y="8" width="26" height="2" fill="#467aa6" />
+        <!-- Highlight line along fender -->
+        <rect x="4" y="6" width="19" height="1" fill="#95c5ea" />
+
+        <!-- Grand Sport iconic side fender gills -->
+        <rect x="10" y="7" width="1" height="2" fill="#25282c" />
+        <rect x="12" y="7" width="1" height="2" fill="#25282c" />
+
+        <!-- Front headlights (facing left) & classic round red C6 taillights (right) -->
+        <rect class="purvette-headlight" x="2" y="6" width="2" height="1" fill="#ffe9a3" />
+        <rect x="25" y="6" width="1" height="1" fill="#e6493e" />
+        <rect x="25" y="8" width="1" height="1" fill="#e6493e" />
+
+        <!-- Wide Grand Sport wheels -->
+        <rect x="5" y="8" width="4" height="4" fill="#25272b" />
+        <rect x="6" y="9" width="2" height="2" fill="#a8adb5" />
+        <rect x="19" y="8" width="4" height="4" fill="#25272b" />
+        <rect x="20" y="9" width="2" height="2" fill="#a8adb5" />
+      </svg>
+    </button>
+  </div>
+</aside>
