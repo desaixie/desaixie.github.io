@@ -16,6 +16,8 @@ const primaryHref = pub.links.project ?? pub.links.paper ?? '#';
     rel="noopener noreferrer"
     class="pub-media"
     aria-label={`View ${pub.title}`}
+    data-gc-event={`click/pub/${pub.id}/media`}
+    data-gc-title={`Pub media: ${pub.id}`}
   >
     {
       pub.video ? (
@@ -38,7 +40,15 @@ const primaryHref = pub.links.project ?? pub.links.paper ?? '#';
   <div class="pub-body">
     <span class="pub-venue">{pub.venue}</span>
     <h3 class="pub-title">
-      <a href={primaryHref} target="_blank" rel="noopener noreferrer">{pub.title}</a>
+      <a
+        href={primaryHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-gc-event={`click/pub/${pub.id}/title`}
+        data-gc-title={`Pub title: ${pub.id}`}
+      >
+        {pub.title}
+      </a>
     </h3>
 
     <p class="pub-authors">
@@ -57,21 +67,42 @@ const primaryHref = pub.links.project ?? pub.links.paper ?? '#';
     <div class="pub-links">
       {
         pub.links.project && (
-          <a class="pub-link" href={pub.links.project} target="_blank" rel="noopener noreferrer">
+          <a
+            class="pub-link"
+            href={pub.links.project}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-gc-event={`click/pub/${pub.id}/project`}
+            data-gc-title={`Pub project: ${pub.id}`}
+          >
             Project
           </a>
         )
       }
       {
         pub.links.paper && (
-          <a class="pub-link" href={pub.links.paper} target="_blank" rel="noopener noreferrer">
+          <a
+            class="pub-link"
+            href={pub.links.paper}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-gc-event={`click/pub/${pub.id}/paper`}
+            data-gc-title={`Pub paper: ${pub.id}`}
+          >
             Paper
           </a>
         )
       }
       {
         pub.links.code && (
-          <a class="pub-link" href={pub.links.code} target="_blank" rel="noopener noreferrer">
+          <a
+            class="pub-link"
+            href={pub.links.code}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-gc-event={`click/pub/${pub.id}/code`}
+            data-gc-title={`Pub code: ${pub.id}`}
+          >
             Code
           </a>
         )
@@ -80,6 +111,8 @@ const primaryHref = pub.links.project ?? pub.links.paper ?? '#';
         type="button"
         class="pub-link js-bibtex-toggle"
         data-target={`bib-${pub.id}`}
+        data-gc-event={`click/pub/${pub.id}/bibtex`}
+        data-gc-title={`Pub BibTeX: ${pub.id}`}
         aria-expanded="false"
       >
         BibTeX

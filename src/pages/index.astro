@@ -88,6 +88,13 @@ function renderInline(text: string): string {
         }
       })();
     </script>
+
+    <!-- Privacy-friendly cookieless analytics (GoatCounter) -->
+    <script
+      data-goatcounter="https://desaixie.goatcounter.com/count"
+      async
+      src="https://gc.zgo.at/count.js"
+    ></script>
   </head>
 
   <body>
@@ -137,6 +144,8 @@ function renderInline(text: string): string {
                       type="button"
                       class="social-link js-copy-text"
                       data-copy={item.copyValue}
+                      data-gc-event={`click/social/${item.icon}`}
+                      data-gc-title={`Social: ${item.label}`}
                       title={`Copy ${item.copyValue}`}
                     >
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -151,6 +160,8 @@ function renderInline(text: string): string {
                       href={item.href}
                       target="_blank"
                       rel="noopener noreferrer"
+                      data-gc-event={`click/social/${item.icon}`}
+                      data-gc-title={`Social: ${item.label}`}
                     >
                       {item.icon === 'scholar' && (
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -230,7 +241,12 @@ function renderInline(text: string): string {
               <span class="callout__dot" aria-hidden="true" />
               <span class="callout__badge">{currentCallout.badge}</span>
               <span class="callout__text">{currentCallout.text}</span>
-              <a class="callout__cta" href={currentCallout.ctaHref}>
+              <a
+                class="callout__cta"
+                href={currentCallout.ctaHref}
+                data-gc-event="click/callout/neurips-2026"
+                data-gc-title="Callout: NeurIPS 2026 Say hi"
+              >
                 {currentCallout.ctaLabel} →
               </a>
             </div>
@@ -249,6 +265,8 @@ function renderInline(text: string): string {
             href="https://scholar.google.com/citations?user=X4rEjA4AAAAJ&hl=en"
             target="_blank"
             rel="noopener noreferrer"
+            data-gc-event="click/social/scholar-header"
+            data-gc-title="Publications: Google Scholar"
           >
             Google Scholar ↗
           </a>
@@ -346,6 +364,23 @@ function renderInline(text: string): string {
     <div class="copy-toast" id="copy-toast" role="status" aria-live="polite"></div>
 
     <script>
+      // 0. GoatCounter custom click-event helper (separated from pageviews via event: true)
+      function trackEvent(path: string, title: string) {
+        const gc = (window as Window & {
+          goatcounter?: { count?: (opts: { path: string; title: string; event: boolean }) => void };
+        }).goatcounter;
+        if (gc && typeof gc.count === 'function') {
+          gc.count({ path, title, event: true });
+        }
+      }
+
+      document.addEventListener('click', (e) => {
+        const el = (e.target as HTMLElement | null)?.closest<HTMLElement>('[data-gc-event]');
+        if (!el) return;
+        const path = el.dataset.gcEvent;
+        if (path) trackEvent(path, el.dataset.gcTitle || path);
+      });
+
       // 1. Theme toggle
       const toggleBtn = document.getElementById('theme-toggle');
       toggleBtn?.addEventListener('click', () => {
@@ -467,12 +502,14 @@ function renderInline(text: string): string {
           isExpanded = false;
           filterBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
           applyGalleryVisibility();
+          trackEvent(`click/gallery/filter/${currentFilter.toLowerCase()}`, `Gallery filter: ${currentFilter}`);
         });
       });
 
       moreBtn?.addEventListener('click', () => {
         isExpanded = !isExpanded;
         applyGalleryVisibility();
+        if (isExpanded) trackEvent('click/gallery/show-all', 'Gallery: Show all');
       });
 
       const lightbox = document.getElementById('lightbox');
@@ -610,6 +647,7 @@ function renderInline(text: string): string {
         btnPurrari.classList.add('is-hopping');
         say(purrariLines[purrariIdx % purrariLines.length]);
         purrariIdx += 1;
+        trackEvent('click/companion/purrari', 'Companion: Purrari');
       });
 
       btnPurvette?.addEventListener('click', () => {
@@ -618,6 +656,7 @@ function renderInline(text: string): string {
         btnPurvette.classList.add('is-revving');
         say(purvetteLines[purvetteIdx % purvetteLines.length]);
         purvetteIdx += 1;
+        trackEvent('click/companion/purvette', 'Companion: Purvette');
       });
 
       btnClose?.addEventListener('click', () => {
@@ -652,6 +691,7 @@ function renderInline(text: string): string {
             return;
           }
           activeDetailKey = key;
+          trackEvent(`click/detail/${key.toLowerCase().replace(/\s+/g, '-')}`, `Outside detail: ${key}`);
           if (detailTitle) detailTitle.textContent = outsideDetails[key].title;
           if (detailText) {
             const safe = String(outsideDetails[key].text)
