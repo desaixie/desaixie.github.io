@@ -103,7 +103,7 @@ export const profile = {
     },
     {
       label: 'Resume',
-      href: 'https://drive.google.com/file/d/1uaIt7jJHkHTtPxIinKKO5zf7s_ogKyRE/view?usp=sharing',
+      href: '/resume.pdf',
       icon: 'resume',
     },
   ] as SocialLink[],
